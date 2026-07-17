@@ -1,5 +1,6 @@
 import React from "react";
 import { Button,Text,View } from "react-native";
+import {styles} from './style';
 type CustomButtonProps={
     lable:string,
     onPress:()=>void,

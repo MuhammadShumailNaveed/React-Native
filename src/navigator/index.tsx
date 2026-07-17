@@ -3,10 +3,11 @@ import {createNativeStackNavigator} from '@react-navigation/native-stack';
 
 import HomeScreen from '../screens/home-screen';
 import DetailsScreen from '../screens/details-screen';
-
+import UserScreen from '../screens/user-screen'
 export type StackParamList = {
   Home: undefined;
   Details: undefined;
+  User:undefined
 };
 
 const Stack = createNativeStackNavigator<StackParamList>();
@@ -22,6 +23,12 @@ const AppNavigator = () => {
       <Stack.Screen
         name="Details"
         component={DetailsScreen}
+      />
+
+      <Stack.Screen
+      name='User'
+      component={UserScreen}
+      
       />
     </Stack.Navigator>
   );

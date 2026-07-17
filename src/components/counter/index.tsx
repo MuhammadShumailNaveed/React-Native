@@ -5,9 +5,7 @@ import { View,Text } from "react-native";
 import { Style } from "./style";
 const Counter=()=>{
 
-
     const [count,setCount]=useState(0)
-
 
     const increment=()=>{
 
