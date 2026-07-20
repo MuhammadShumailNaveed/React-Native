@@ -1,5 +1,4 @@
-import React, {useEffect, useState} from 'react';
-
+import React from 'react';
 import {
   View,
   Text,
@@ -8,93 +7,29 @@ import {
   RefreshControl,
 } from 'react-native';
 
+import {useData} from '../../context/data-context';
 import CustomButton from '../../components/custom-button';
 import UserCard from '../../components/user-card';
-import api from '../../api/axios';
-import { styles } from './style';
-
-
-
-type WeatherItem = {
-  id: string;
-  label: string;
-  value: string;
-};
+import {styles} from './style';
 
 const UserScreen = ({navigation}: any) => {
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-  const [weather, setWeather] = useState<WeatherItem[]>([]);
-  const [refreshing, setRefreshing] = useState(false);
+  const {
+    weather,
+    loading,
+    error,
+    refetch,
+    clearCache,
+  } = useData();
 
-  const fetchWeather = async () => {
-    try {
-      setLoading(true);
-      setError('');
-
-      const response = await api.get(
-        '/forecast?latitude=31.52&longitude=74.35&current_weather=true',
-      );
-
-      const currentWeather = response.data.current_weather;
-
-      const formattedData: WeatherItem[] = [
-        {
-          id: '1',
-          label: 'Temperature',
-          value: `${currentWeather.temperature}°C`,
-        },
-        {
-          id: '2',
-          label: 'Wind Speed',
-          value: `${currentWeather.windspeed} km/h`,
-        },
-        {
-          id: '3',
-          label: 'Wind Direction',
-          value: `${currentWeather.winddirection}°`,
-        },
-        {
-          id: '4',
-          label: 'Weather Code',
-          value: `${currentWeather.weathercode}`,
-        },
-        {
-  id: '5',
-  label: 'Updated At',
-  value: new Date().toLocaleTimeString(),
-}   
-      ];
-
-      setWeather(formattedData);
-    } catch (err) {
-      setError('Failed to fetch weather data');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleRefresh = async () => {
-    setRefreshing(true);
-
-    await fetchWeather();
-
-    setRefreshing(false);
-  };
-
-  useEffect(() => {
-    fetchWeather();
-  }, []);
-
-  if (loading) {
+  if (loading && weather.length === 0) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" />
+        <ActivityIndicator size="large" color="red"/>
       </View>
     );
   }
 
-  if (error) {
+  if (error && weather.length === 0) {
     return (
       <View style={styles.center}>
         <Text>{error}</Text>
@@ -102,7 +37,7 @@ const UserScreen = ({navigation}: any) => {
         <CustomButton
           lable="Try Again"
           color="blue"
-          onPress={fetchWeather}
+          onPress={refetch}
         />
       </View>
     );
@@ -110,7 +45,9 @@ const UserScreen = ({navigation}: any) => {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.heading}>Weather Details fo User</Text>
+      <Text style={styles.heading}>
+        Weather Details
+      </Text>
 
       <FlatList
         data={weather}
@@ -123,8 +60,8 @@ const UserScreen = ({navigation}: any) => {
         )}
         refreshControl={
           <RefreshControl
-            refreshing={refreshing}
-            onRefresh={handleRefresh}
+            refreshing={loading}
+            onRefresh={refetch}
           />
         }
       />
@@ -134,9 +71,14 @@ const UserScreen = ({navigation}: any) => {
         color="blue"
         onPress={() => navigation.navigate('Home')}
       />
+
+      <CustomButton
+        lable="Clear Cache"
+        color="red"
+        onPress={clearCache}
+      />
     </View>
   );
 };
 
-
-export default UserScreen
+export default UserScreen;
